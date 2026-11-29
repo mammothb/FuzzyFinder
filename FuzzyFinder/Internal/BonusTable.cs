@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace FuzzyFinder.Internal;
 
 /// <summary>
@@ -72,6 +74,9 @@ internal sealed class BonusTable
     /// <summary>Classifies a character under this scheme.</summary>
     internal CharClass Classify(char c) => CharClassifier.Of(c, IsDelimiter(c));
 
+    /// <summary>Classifies a rune under this scheme.</summary>
+    internal CharClass Classify(Rune rune) => CharClassifier.Of(rune, IsDelimiter(rune));
+
     /// <summary>
     /// Bonus for a transition from <paramref name="previous"/> to
     /// <paramref name="current"/>.
@@ -120,6 +125,8 @@ internal sealed class BonusTable
     }
 
     private bool IsDelimiter(char c) => c < _delimiters.Length && _delimiters[c];
+
+    private bool IsDelimiter(Rune rune) => rune.IsAscii && _delimiters[rune.Value];
 
     private void MarkDelimiters(string delimiters)
     {
