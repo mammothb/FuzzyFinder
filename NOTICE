@@ -23,10 +23,11 @@ MIT-licensed works whose copyright notices are reproduced here, as required
 by their terms when their code is redistributed. Each is used as described
 below; the full MIT text of each project applies to the portions taken.
 
-1. fzf — fuzzy matching algorithm and scoring constants
+1. fzf — fuzzy matching algorithm, scoring constants and reference match results
    https://github.com/junegunn/fzf
-   The matching algorithm (FuzzyMatchV2) and its scoring constants are
-   ported from fzf. Copyright (c) 2013-2026 Junegunn Choi. MIT License.
+   The matching algorithm (FuzzyMatchV2), its scoring constants and the
+   reference match results used as test fixtures are taken from fzf.
+   Copyright (c) 2013-2026 Junegunn Choi. MIT License.
 
 2. skim — ranking model and parallel ranking pipeline design
    https://github.com/skim-rs/skim
