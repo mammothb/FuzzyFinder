@@ -124,6 +124,18 @@ internal sealed class BonusTable
         return BonusFor(Classify(text[index - 1]), Classify(text[index]));
     }
 
+    /// <summary>Bonus for the rune at <paramref name="index"/> in
+    /// <paramref name="text"/>.</summary>
+    internal int BonusAt(RuneText text, int index)
+    {
+        if (index == 0)
+        {
+            return BoundaryWhite;
+        }
+
+        return BonusFor(Classify(text.Runes[index - 1]), Classify(text.Runes[index]));
+    }
+
     private bool IsDelimiter(char c) => c < _delimiters.Length && _delimiters[c];
 
     private bool IsDelimiter(Rune rune) => rune.IsAscii && _delimiters[rune.Value];
