@@ -16,8 +16,11 @@ public sealed record FuzzyTuiOptions
     /// <summary>The window title. Defaults to an empty title.</summary>
     public string Title { get; init; } = string.Empty;
 
-    /// <summary>How many rows to show at a time. Defaults to 20.</summary>
-    public int PageSize { get; init; } = 20;
+    /// <summary>
+    /// How many rows to show at a time. Zero, the default, means as many as fit
+    /// on the screen.
+    /// </summary>
+    public int PageSize { get; init; }
 
     /// <summary>Whether more than one item can be selected. Defaults to false.</summary>
     public bool MultiSelect { get; init; }
@@ -72,7 +75,7 @@ public sealed class FuzzyFinderApp<T>
             new FuzzyStateOptions
             {
                 MultiSelect = _options.MultiSelect,
-                PageSize = _options.PageSize,
+                PageSize = Math.Max(1, _options.PageSize),
             }
         );
 
@@ -121,6 +124,31 @@ public sealed class FuzzyFinderApp<T>
             window.Add(prompt);
             window.Add(query);
             window.Add(status);
+
+            // The list shows as many rows as fit above the prompt, so the model
+            // is told how many rows to expose. The screen size can change while
+            // the picker is up, so the page is recomputed when the window is
+            // laid out again.
+            void ApplyPageSize()
+            {
+                int rows = Math.Max(1, window.Frame.Height - 2);
+
+                if (_options.PageSize > 0)
+                {
+                    rows = Math.Min(rows, _options.PageSize);
+                }
+
+                if (rows == model.PageSize)
+                {
+                    return;
+                }
+
+                model.SetPageSize(rows);
+                UpdateRows(results, status, model);
+            }
+
+            window.FrameChanged += (_, _) => ApplyPageSize();
+            window.SubViewsLaidOut += (_, _) => ApplyPageSize();
 
             query.ValueChanged += (_, e) =>
             {

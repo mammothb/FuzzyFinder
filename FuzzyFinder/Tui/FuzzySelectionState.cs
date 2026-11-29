@@ -18,6 +18,7 @@ public sealed class FuzzySelectionState<T>
     private IReadOnlyList<T> _items = [];
     private IReadOnlyList<RankedItem<T>> _ranked = [];
     private int _cursor;
+    private int _pageSize;
 
     /// <summary>
     /// Creates a model.
@@ -30,8 +31,20 @@ public sealed class FuzzySelectionState<T>
 
         _selector = selector;
         _options = options ?? new FuzzyStateOptions();
+        _pageSize = _options.PageSize;
         _ranker = new FuzzyRanker<T>(_selector, _options.Matching);
     }
+
+    /// <summary>
+    /// How many rows the model exposes at a time.
+    /// </summary>
+    public int PageSize => _pageSize;
+
+    /// <summary>
+    /// Sets how many rows the model exposes at a time.
+    /// </summary>
+    /// <param name="pageSize">The number of rows; at least one.</param>
+    public void SetPageSize(int pageSize) => _pageSize = Math.Max(1, pageSize);
 
     /// <summary>The current query.</summary>
     public string Query { get; private set; } = string.Empty;
@@ -264,7 +277,7 @@ public sealed class FuzzySelectionState<T>
             return (0, 0);
         }
 
-        int page = Math.Max(1, _options.PageSize);
+        int page = Math.Max(1, _pageSize);
         int start = Math.Clamp(_cursor - (page / 2), 0, Math.Max(0, count - page));
 
         return (start, Math.Min(count, start + page));

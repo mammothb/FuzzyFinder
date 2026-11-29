@@ -115,6 +115,20 @@ public class FuzzySelectionStateTests
     }
 
     [Fact]
+    public void SetPageSize_ChangesHowManyRowsAreExposed()
+    {
+        FuzzySelectionState<string> model = new(item => item);
+        model.SetItems(["foo", "bar", "baz"]);
+
+        model.PageSize.ShouldBe(20);
+
+        model.SetPageSize(2);
+
+        model.PageSize.ShouldBe(2);
+        model.GetVisibleRows().Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void Counts_ReportTheMatchesTheCandidatesAndTheSelection()
     {
         FuzzySelectionState<string> model = new(
