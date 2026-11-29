@@ -114,7 +114,15 @@ public sealed class FuzzyFinderApp<T>
                 }
             };
 
-            window.KeyDown += (_, key) => Handle(key, model, query, results, window);
+            window.KeyDown += (_, key) =>
+            {
+                if (Handle(key, model, query, results, window))
+                {
+                    // Keep the widget from also acting on the key: Tab would move
+                    // the focus, Esc would close the window.
+                    key.Handled = true;
+                }
+            };
 
             UpdateRows(results, model);
             query.SetFocus();
@@ -152,7 +160,7 @@ public sealed class FuzzyFinderApp<T>
         CancellationToken cancellationToken = default
     ) => await Task.Run(() => Run(items), cancellationToken).ConfigureAwait(false);
 
-    private void Handle(
+    private bool Handle(
         Key key,
         FuzzySelectionModel<T> model,
         TextField query,
@@ -164,7 +172,7 @@ public sealed class FuzzyFinderApp<T>
 
         if (action is null)
         {
-            return;
+            return false;
         }
 
         switch (action)
@@ -195,6 +203,8 @@ public sealed class FuzzyFinderApp<T>
                 UpdateRows(results, model);
                 break;
         }
+
+        return true;
     }
 
     private static void UpdateRows(ListView results, FuzzySelectionModel<T> model)
