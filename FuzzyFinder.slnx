@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="FuzzyFinder/FuzzyFinder.csproj" />
+  <Project Path="src/FuzzyFinder/FuzzyFinder.csproj" />
+  <Project Path="src/FuzzyFinder.Tui/FuzzyFinder.Tui.csproj" />
+  <Project Path="tests/FuzzyFinder.Tests/FuzzyFinder.Tests.csproj" />
+  <Project Path="tests/FuzzyFinder.Tui.Tests/FuzzyFinder.Tui.Tests.csproj" />
 </Solution>

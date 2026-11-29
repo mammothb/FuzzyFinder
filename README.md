@@ -1,23 +1,43 @@
 # FuzzyFinder
 
-C# fuzzy finder library. **Work in progress.**
+C# fuzzy finding library, with an embeddable terminal UI. **Work in progress.**
 
-This package currently ships as a placeholder: the `FuzzyFinder` package ID is
-reserved on nuget.org and the public API will land in a later version.
+The primary deliverable is the library: `FuzzyFinder` does fuzzy matching and ranking with
+no dependencies. `FuzzyFinder.Tui` is an optional package that embeds a selection UI into
+your app.
 
-## Install
+See [PROPOSAL-fuzzy-lib.md](PROPOSAL-fuzzy-lib.md) for the design and the planned milestones.
 
-```bash
-dotnet add package FuzzyFinder
+## Packages
+
+| Package | Contents | Status |
+| --- | --- | --- |
+| `FuzzyFinder` | matching + ranking library | planned (M1) |
+| `FuzzyFinder.Tui` | embeddable selection UI | planned (M3) |
+| `FuzzyFinder.Cli` | optional console tool | planned (M4, optional) |
+
+`0.0.1` is published as an empty placeholder to reserve the package ID.
+
+## Layout
+
+```
+src/FuzzyFinder/          # package FuzzyFinder
+src/FuzzyFinder.Tui/      # package FuzzyFinder.Tui
+tests/FuzzyFinder.Tests/
+tests/FuzzyFinder.Tui.Tests/
 ```
 
-## Status
+A `src/FuzzyFinder.Cli/` console tool may be added later; it is a thin shell over the two
+libraries.
 
-| Version  | Contents                                  |
-| -------- | ----------------------------------------- |
-| `0.0.1`  | Placeholder (reserved package ID)         |
-| `0.1.0+` | Public API (planned)                      |
+## Build
+
+```bash
+make              # restore → build (Release) → test → pack
+make test         # test only
+make pack         # full pipeline, output to ./nupkgs/
+```
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) — see [NOTICE](NOTICE) for third-party attributions.

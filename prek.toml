@@ -1,0 +1,48 @@
+# General-purpose checks (Rust-native, zero-deps, instant)
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files", args = ["--maxkb=1024"] },
+  { id = "check-case-conflict" },
+  { id = "check-illegal-windows-names" },
+  { id = "check-merge-conflict" },
+  { id = "check-toml" },
+  { id = "check-yaml" },
+  { id = "end-of-file-fixer" },
+  { id = "fix-byte-order-marker" },
+  { id = "mixed-line-ending", args = ["--fix=no"] },
+  { id = "trailing-whitespace" },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "csharpier",
+    name = "csharpier",
+    language = "system",
+    entry = "dotnet",
+    args = ["csharpier", "format", "."],
+    files = "\\.cs$",
+    pass_filenames = false,
+  },
+  {
+    id = "roslynator",
+    name = "roslynator analyze",
+    language = "system",
+    entry = "dotnet",
+    args = [
+      "roslynator",
+      "analyze",
+      "src/FuzzyFinder/FuzzyFinder.csproj",
+      "src/FuzzyFinder.Tui/FuzzyFinder.Tui.csproj",
+      "tests/FuzzyFinder.Tests/FuzzyFinder.Tests.csproj",
+      "tests/FuzzyFinder.Tui.Tests/FuzzyFinder.Tui.Tests.csproj",
+      "--severity-level",
+      "warning",
+      "--ignore-compiler-diagnostics",
+    ],
+    files = "\\.cs$",
+    pass_filenames = false,
+  },
+]
