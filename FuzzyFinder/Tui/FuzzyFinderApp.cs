@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Terminal.Gui.App;
+using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.Time;
 using Terminal.Gui.ViewBase;
@@ -82,28 +83,49 @@ public sealed class FuzzyFinderApp<T>
 
         try
         {
-            Window window = new() { Title = _options.Title };
-            TextField query = new()
+            Window window = new() { Title = _options.Title, BorderStyle = LineStyle.None };
+
+            // The matches fill the screen, the prompt sits under them, and the
+            // status line is the last row.
+            ListView results = new()
             {
                 X = 0,
                 Y = 0,
                 Width = Dim.Fill(),
+                Height = Dim.Fill(Dim.Absolute(2)),
             };
-            ListView results = new()
+            Label prompt = new()
             {
                 X = 0,
-                Y = 1,
+                Y = Pos.AnchorEnd(2),
+                Width = Dim.Absolute(2),
+                Height = Dim.Absolute(1),
+                Text = "> ",
+            };
+            TextField query = new()
+            {
+                X = 2,
+                Y = Pos.AnchorEnd(2),
                 Width = Dim.Fill(),
-                Height = Dim.Fill(),
+                Height = Dim.Absolute(1),
+            };
+            Label status = new()
+            {
+                X = 0,
+                Y = Pos.AnchorEnd(),
+                Width = Dim.Fill(),
+                Height = Dim.Absolute(1),
             };
 
-            window.Add(query);
             window.Add(results);
+            window.Add(prompt);
+            window.Add(query);
+            window.Add(status);
 
             query.ValueChanged += (_, e) =>
             {
                 model.SetQuery(e.NewValue ?? string.Empty);
-                UpdateRows(results, model);
+                UpdateRows(results, status, model);
             };
 
             results.ValueChanged += (_, e) =>
@@ -114,17 +136,22 @@ public sealed class FuzzyFinderApp<T>
                 }
             };
 
-            window.KeyDown += (_, key) =>
+            // The keys are handled on the focused view: the text field consumes
+            // Enter for itself, so a handler on the window alone would never see it.
+            void OnKey(Key key)
             {
-                if (Handle(key, model, query, results, window))
+                if (Handle(key, model, query, results, status, window))
                 {
                     // Keep the widget from also acting on the key: Tab would move
                     // the focus, Esc would close the window.
                     key.Handled = true;
                 }
-            };
+            }
 
-            UpdateRows(results, model);
+            query.KeyDown += (_, key) => OnKey(key);
+            window.KeyDown += (_, key) => OnKey(key);
+
+            UpdateRows(results, status, model);
             query.SetFocus();
 
             Exception? failure = null;
@@ -165,6 +192,7 @@ public sealed class FuzzyFinderApp<T>
         FuzzySelectionState<T> model,
         TextField query,
         ListView results,
+        Label status,
         Window window
     )
     {
@@ -192,22 +220,22 @@ public sealed class FuzzyFinderApp<T>
                 break;
             case FuzzyAction.Toggle:
                 model.ToggleSelection();
-                UpdateRows(results, model);
+                UpdateRows(results, status, model);
                 break;
             case FuzzyAction.ToggleAll:
                 model.ToggleAll();
-                UpdateRows(results, model);
+                UpdateRows(results, status, model);
                 break;
             case FuzzyAction.Reverse:
                 model.Reverse();
-                UpdateRows(results, model);
+                UpdateRows(results, status, model);
                 break;
         }
 
         return true;
     }
 
-    private static void UpdateRows(ListView results, FuzzySelectionState<T> model)
+    private static void UpdateRows(ListView results, Label status, FuzzySelectionState<T> model)
     {
         ObservableCollection<FuzzyRow> rows = [.. model.GetVisibleRows()];
         results.SetSource(rows);
@@ -217,5 +245,7 @@ public sealed class FuzzyFinderApp<T>
             int selection = Math.Clamp(model.Cursor - model.FirstVisibleIndex, 0, rows.Count - 1);
             results.SetSelection(selection, false);
         }
+
+        status.Text = $"{model.MatchCount} matches";
     }
 }
