@@ -15,22 +15,29 @@ internal static class FuzzyMatch
 {
     /// <summary>
     /// Largest score matrix that will be allocated. Beyond this the match is
-    /// computed with a greedy scan instead of the dynamic program.
+    /// computed with the greedy matcher instead of the dynamic program.
     /// </summary>
-    /// <remarks>
-    /// ponytail: the greedy fallback is approximate. It exists so that a
-    /// pathological query cannot allocate an unbounded matrix; replace it with
-    /// the faithful greedy matcher when the edge-case work lands.
-    /// </remarks>
     private const int MaxMatrixCells = 4_000_000;
+
+    /// <summary>
+    /// Longest pattern the dynamic program will handle. Longer patterns are
+    /// matched greedily.
+    /// </summary>
+    private const int MaxPatternLength = 1000;
 
     /// <summary>
     /// Matches <paramref name="pattern"/> against <paramref name="text"/> and
     /// returns the score and the matched positions.
     /// </summary>
+    /// <param name="text">The text to match against.</param>
+    /// <param name="pattern">
+    /// The pattern runes, already case-folded when the match is case-insensitive.
+    /// </param>
+    /// <param name="caseSensitive">Whether characters are compared case-sensitively.</param>
+    /// <param name="table">The bonus table for the scheme.</param>
     internal static MatchResult Match(
-        string text,
-        string pattern,
+        RuneText text,
+        Rune[] pattern,
         bool caseSensitive,
         BonusTable table
     )
@@ -49,18 +56,14 @@ internal static class FuzzyMatch
             return MatchResult.NoMatch;
         }
 
-        Rune[] textRunes = Decode(text, out int[] textOffsets);
-        Rune[] patternRunes = Decode(pattern, out _);
-
-        if (patternRunes.Length > textRunes.Length)
+        if (pattern.Length > text.Length)
         {
             return MatchResult.NoMatch;
         }
 
-        // Comparison forms: case-folded when matching case-insensitively. The classes
-        // used for bonuses are always taken from the original runes.
-        Rune[] haystack = caseSensitive ? textRunes : Lower(textRunes);
-        Rune[] needle = caseSensitive ? patternRunes : Lower(patternRunes);
+        // The classes used for bonuses are always taken from the original runes.
+        Rune[] haystack = caseSensitive ? text.Runes : text.Lowered();
+        Rune[] needle = pattern;
 
         // Phase 1 - locate the window that can hold the best match.
         if (!Locate(haystack, needle, out int windowStart, out int windowEnd))
@@ -70,16 +73,19 @@ internal static class FuzzyMatch
 
         int windowLength = windowEnd - windowStart + 1;
 
-        if ((long)windowLength * patternRunes.Length > MaxMatrixCells)
+        if (
+            (long)windowLength * pattern.Length > MaxMatrixCells
+            || pattern.Length > MaxPatternLength
+        )
         {
-            return Greedy(textOffsets, textRunes, haystack, needle, windowStart, windowEnd, table);
+            return MatchGreedy(text, pattern, caseSensitive, table);
         }
 
         // Phase 2 - bonus per position, and the score of the first pattern character.
         int[] bonuses = new int[windowLength];
         int[] firstRow = new int[windowLength];
         int[] firstRowRuns = new int[windowLength];
-        int[] firstOccurrence = new int[patternRunes.Length];
+        int[] firstOccurrence = new int[pattern.Length];
 
         int patternIndex = 0;
         int lastIndex = 0;
@@ -94,7 +100,7 @@ internal static class FuzzyMatch
         for (int offset = 0; offset < windowLength; offset++)
         {
             int absolute = windowStart + offset;
-            CharClass characterClass = table.Classify(textRunes[absolute]);
+            CharClass characterClass = table.Classify(text.Runes[absolute]);
             int bonus = table.BonusFor(previousClass, characterClass);
             bonuses[offset] = bonus;
             previousClass = characterClass;
@@ -103,11 +109,11 @@ internal static class FuzzyMatch
 
             if (comparable == current)
             {
-                if (patternIndex < patternRunes.Length)
+                if (patternIndex < pattern.Length)
                 {
                     firstOccurrence[patternIndex] = offset;
                     patternIndex++;
-                    current = needle[Math.Min(patternIndex, patternRunes.Length - 1)];
+                    current = needle[Math.Min(patternIndex, pattern.Length - 1)];
                 }
 
                 lastIndex = offset;
@@ -119,7 +125,7 @@ internal static class FuzzyMatch
                 firstRow[offset] = score;
                 firstRowRuns[offset] = 1;
 
-                if (patternRunes.Length == 1 && score > maxScore)
+                if (pattern.Length == 1 && score > maxScore)
                 {
                     maxScore = score;
                     maxScorePosition = offset;
@@ -143,22 +149,22 @@ internal static class FuzzyMatch
             previousScore = firstRow[offset];
         }
 
-        if (patternIndex != patternRunes.Length)
+        if (patternIndex != pattern.Length)
         {
             return MatchResult.NoMatch;
         }
 
-        if (patternRunes.Length == 1)
+        if (pattern.Length == 1)
         {
             int absolute = windowStart + maxScorePosition;
-            int start = textOffsets[absolute];
+            int start = text.OffsetOf(absolute);
 
             return new MatchResult
             {
                 IsMatch = true,
                 Score = maxScore,
                 Start = start,
-                End = start + textRunes[absolute].Utf16SequenceLength,
+                End = start + text.Utf16LengthOf(absolute),
                 Positions = [start],
             };
         }
@@ -166,12 +172,12 @@ internal static class FuzzyMatch
         // Phase 3 - fill the score matrix, one row per pattern character.
         int first0 = firstOccurrence[0];
         int width = lastIndex - first0 + 1;
-        int[] scores = new int[patternRunes.Length * width];
-        int[] runs = new int[patternRunes.Length * width];
+        int[] scores = new int[pattern.Length * width];
+        int[] runs = new int[pattern.Length * width];
         Array.Copy(firstRow, first0, scores, 0, width);
         Array.Copy(firstRowRuns, first0, runs, 0, width);
 
-        for (int row = 1; row < patternRunes.Length; row++)
+        for (int row = 1; row < pattern.Length; row++)
         {
             int rowStart = firstOccurrence[row];
             int rowOffset = row * width;
@@ -228,7 +234,7 @@ internal static class FuzzyMatch
 
                 int score = Math.Max(Math.Max(matchScore, gapScore), 0);
 
-                if (row == patternRunes.Length - 1 && score > maxScore)
+                if (row == pattern.Length - 1 && score > maxScore)
                 {
                     maxScore = score;
                     maxScorePosition = offset;
@@ -239,9 +245,9 @@ internal static class FuzzyMatch
         }
 
         // Phase 4 - walk the matrix back to recover the matched positions.
-        List<int> matched = new(patternRunes.Length);
+        List<int> matched = new(pattern.Length);
         int position = maxScorePosition;
-        int index = patternRunes.Length - 1;
+        int index = pattern.Length - 1;
         bool preferMatch = true;
 
         while (true)
@@ -280,7 +286,7 @@ internal static class FuzzyMatch
             preferMatch =
                 runs[rowOffset + cell] > 1
                 || (
-                    row + 1 < patternRunes.Length
+                    row + 1 < pattern.Length
                     && position < lastIndex
                     && position + 1 >= firstOccurrence[row + 1]
                     && runs[rowOffset + width + cell + 1] > 0
@@ -294,7 +300,7 @@ internal static class FuzzyMatch
         int[] positions = new int[matched.Count];
         for (int i = 0; i < matched.Count; i++)
         {
-            positions[i] = textOffsets[matched[i]];
+            positions[i] = text.OffsetOf(matched[i]);
         }
 
         int lastPosition = positions[^1];
@@ -305,7 +311,7 @@ internal static class FuzzyMatch
             IsMatch = true,
             Score = maxScore,
             Start = positions[0],
-            End = lastPosition + textRunes[lastRune].Utf16SequenceLength,
+            End = lastPosition + text.Utf16LengthOf(lastRune),
             Positions = positions,
         };
     }
@@ -361,69 +367,102 @@ internal static class FuzzyMatch
     /// Approximate match used when the score matrix would be too large: the leftmost
     /// subsequence occurrence, scored with the same rules.
     /// </summary>
-    private static MatchResult Greedy(
-        int[] textOffsets,
-        Rune[] textRunes,
-        Rune[] haystack,
-        Rune[] needle,
-        int windowStart,
-        int windowEnd,
+    /// <summary>
+    /// Greedy matching: finds the first occurrence of the pattern as a subsequence,
+    /// then the leftmost alignment of it, and scores that span.
+    /// </summary>
+    /// <remarks>
+    /// Used when the score matrix would be too large. It is linear in the length of
+    /// the text, and it finds the first match rather than the best-scoring one.
+    /// </remarks>
+    private static MatchResult MatchGreedy(
+        RuneText text,
+        Rune[] pattern,
+        bool caseSensitive,
         BonusTable table
     )
     {
-        List<int> matched = new(needle.Length);
-        int index = windowStart;
-        int score = 0;
-        CharClass previousClass = table.InitialClass;
-        bool inGap = false;
+        int start = -1;
+        int end = -1;
+        int patternIndex = 0;
 
-        for (int p = 0; p < needle.Length; p++)
+        // Forward scan for the first occurrence.
+        for (int index = 0; index < text.Length; index++)
         {
-            bool found = false;
+            Rune rune = text.Runes[index];
+            Rune comparable = caseSensitive ? rune : Rune.ToLowerInvariant(rune);
 
-            while (index <= windowEnd)
+            if (comparable == pattern[patternIndex])
             {
-                Rune rune = textRunes[index];
-                CharClass characterClass = table.Classify(rune);
-                int bonus = table.BonusFor(previousClass, characterClass);
-
-                if (haystack[index] == needle[p])
+                if (start < 0)
                 {
-                    score += ScoreConstants.Match + bonus;
-                    previousClass = characterClass;
-                    inGap = false;
-                    matched.Add(index);
-                    index++;
-                    found = true;
-                    break;
+                    start = index;
                 }
 
-                score += inGap ? ScoreConstants.GapExtension : ScoreConstants.GapStart;
-                previousClass = characterClass;
-                inGap = true;
-                index++;
-            }
+                patternIndex++;
 
-            if (!found)
-            {
-                return MatchResult.NoMatch;
+                if (patternIndex == pattern.Length)
+                {
+                    end = index + 1;
+                    break;
+                }
             }
         }
+
+        if (start < 0 || end < 0)
+        {
+            return MatchResult.NoMatch;
+        }
+
+        // Backward scan for the leftmost alignment of the pattern within the span.
+        patternIndex = pattern.Length - 1;
+
+        for (int index = end - 1; index >= start; index--)
+        {
+            Rune rune = text.Runes[index];
+            Rune comparable = caseSensitive ? rune : Rune.ToLowerInvariant(rune);
+
+            if (comparable == pattern[patternIndex])
+            {
+                patternIndex--;
+
+                if (patternIndex < 0)
+                {
+                    start = index;
+                    break;
+                }
+            }
+        }
+
+        List<int> matched = new(pattern.Length);
+        int score = ScoreCalculator.Calculate(
+            text,
+            pattern,
+            start,
+            end,
+            caseSensitive,
+            table,
+            matched
+        );
 
         int[] positions = new int[matched.Count];
+
         for (int i = 0; i < matched.Count; i++)
         {
-            positions[i] = textOffsets[matched[i]];
+            positions[i] = text.OffsetOf(matched[i]);
         }
 
-        int lastRune = matched[^1];
+        int lastRune = matched.Count > 0 ? matched[^1] : start;
 
         return new MatchResult
         {
             IsMatch = true,
             Score = score,
-            Start = positions[0],
-            End = positions[^1] + textRunes[lastRune].Utf16SequenceLength,
+            Start = positions.Length > 0 ? positions[0] : text.OffsetOf(start),
+            End =
+                positions.Length > 0
+                    ? positions[^1] + text.Utf16LengthOf(lastRune)
+                    : text.OffsetOf(start),
             Positions = positions,
         };
     }
@@ -452,40 +491,5 @@ internal static class FuzzyMatch
         }
 
         return -1;
-    }
-
-    private static Rune[] Decode(string value, out int[] offsets)
-    {
-        Rune[] runes = new Rune[value.Length];
-        int[] starts = new int[value.Length];
-        int count = 0;
-        int index = 0;
-
-        while (index < value.Length)
-        {
-            Rune.DecodeFromUtf16(value.AsSpan(index), out Rune rune, out int consumed);
-            runes[count] = rune;
-            starts[count] = index;
-            count++;
-            index += consumed;
-        }
-
-        Array.Resize(ref runes, count);
-        Array.Resize(ref starts, count);
-
-        offsets = starts;
-        return runes;
-    }
-
-    private static Rune[] Lower(Rune[] runes)
-    {
-        Rune[] lowered = new Rune[runes.Length];
-
-        for (int i = 0; i < runes.Length; i++)
-        {
-            lowered[i] = Rune.ToLowerInvariant(runes[i]);
-        }
-
-        return lowered;
     }
 }

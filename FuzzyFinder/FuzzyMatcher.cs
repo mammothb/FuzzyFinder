@@ -1,3 +1,4 @@
+using System.Text;
 using FuzzyFinder.Internal;
 
 namespace FuzzyFinder;
@@ -20,17 +21,48 @@ public static class FuzzyMatcher
         ArgumentNullException.ThrowIfNull(pattern);
 
         FuzzyOptions effective = options ?? new FuzzyOptions();
-
-        if (effective.Mode != FuzzyMode.Fuzzy)
-        {
-            throw new NotSupportedException(
-                $"Only {FuzzyMode.Fuzzy} mode is supported; {effective.Mode} is not implemented yet."
-            );
-        }
-
         MatchOptions resolved = MatchOptions.Resolve(effective, pattern);
 
-        return FuzzyMatch.Match(text, pattern, resolved.CaseSensitive, resolved.BonusTable);
+        RuneText subject = new(text);
+        RuneText subjectPattern = new(pattern);
+        Rune[] comparisonPattern = resolved.CaseSensitive
+            ? subjectPattern.Runes
+            : subjectPattern.Lowered();
+
+        return effective.Mode switch
+        {
+            FuzzyMode.Fuzzy => FuzzyMatch.Match(
+                subject,
+                comparisonPattern,
+                resolved.CaseSensitive,
+                resolved.BonusTable
+            ),
+            FuzzyMode.Exact => ExactMatch.Match(
+                subject,
+                comparisonPattern,
+                resolved.CaseSensitive,
+                resolved.BonusTable
+            ),
+            FuzzyMode.Prefix => PrefixMatch.Match(
+                subject,
+                comparisonPattern,
+                resolved.CaseSensitive,
+                resolved.BonusTable
+            ),
+            FuzzyMode.Suffix => SuffixMatch.Match(
+                subject,
+                comparisonPattern,
+                resolved.CaseSensitive,
+                resolved.BonusTable
+            ),
+            FuzzyMode.Equal => EqualMatch.Match(
+                subject,
+                comparisonPattern,
+                resolved.CaseSensitive,
+                resolved.BonusTable
+            ),
+            _ => throw new ArgumentOutOfRangeException(nameof(options)),
+        };
     }
 
     /// <summary>

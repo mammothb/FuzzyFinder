@@ -57,16 +57,6 @@ public class FuzzyMatcherTests
     }
 
     [Fact]
-    public void IsMatch_RejectsModesThatAreNotImplemented()
-    {
-        NotSupportedException exception = Should.Throw<NotSupportedException>(() =>
-            FuzzyMatcher.IsMatch("foo", "foo", new FuzzyOptions { Mode = FuzzyMode.Exact })
-        );
-
-        exception.Message.ShouldContain(nameof(FuzzyMode.Exact));
-    }
-
-    [Fact]
     public void Match_ValidatesArguments()
     {
         Should.Throw<ArgumentNullException>(() => FuzzyMatcher.Match(null!, "f"));
