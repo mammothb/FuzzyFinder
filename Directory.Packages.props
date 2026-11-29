@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageVersion Include="GitVersion.MsBuild" Version="7.0.1" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.1.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="Terminal.Gui" Version="2.6.0" />
