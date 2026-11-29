@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Equal matching: the pattern must equal the text, ignoring surrounding whitespace.

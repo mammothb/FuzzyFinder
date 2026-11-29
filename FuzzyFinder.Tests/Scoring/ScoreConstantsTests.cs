@@ -1,6 +1,4 @@
-using FuzzyFinder.Internal;
-
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Pins the scoring constants to fixed values. If these drift, every score changes.

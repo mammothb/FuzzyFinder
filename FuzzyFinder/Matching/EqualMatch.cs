@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Equal matching: the pattern must equal the text, ignoring surrounding whitespace.

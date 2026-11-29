@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Fuzzy matching: finds the highest-scoring occurrence of a pattern in a text

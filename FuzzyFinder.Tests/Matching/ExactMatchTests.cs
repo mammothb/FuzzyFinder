@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Exact matching: the pattern must appear as a contiguous substring.

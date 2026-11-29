@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Scoring constants used by the fuzzy matcher.

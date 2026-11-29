@@ -1,6 +1,4 @@
-using FuzzyFinder.Internal;
-
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Resolution of the effective matching options, in particular smart case.

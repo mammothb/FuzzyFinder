@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Suffix matching: the pattern must appear at the end of the text.

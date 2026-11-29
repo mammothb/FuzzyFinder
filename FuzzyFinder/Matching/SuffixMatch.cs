@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Suffix matching: the pattern must appear at the end of the text.

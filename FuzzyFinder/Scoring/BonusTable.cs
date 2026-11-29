@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Per-scheme bonus table: which characters are delimiters, how much a boundary

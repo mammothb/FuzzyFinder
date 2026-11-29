@@ -1,6 +1,4 @@
-using FuzzyFinder.Internal;
-
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// Character classification rules.
