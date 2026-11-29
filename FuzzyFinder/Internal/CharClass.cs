@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace FuzzyFinder.Internal;
 
 /// <summary>
@@ -37,11 +39,11 @@ internal enum CharClass
 /// </summary>
 internal static class CharClassifier
 {
-    private static readonly CharClass[] s_asciiBase = Builds_asciiBase();
+    private static readonly CharClass[] s_asciiBase = BuildAsciiBase();
 
     /// <summary>
     /// Classifies a character. Delimiters are scheme-specific, so the caller
-    /// resolves them (see <see cref="BonusTable.Classify"/>).
+    /// resolves them (see <see cref="BonusTable.Classify(char)"/>).
     /// </summary>
     internal static CharClass Of(char c, bool isDelimiter)
     {
@@ -58,7 +60,51 @@ internal static class CharClassifier
         return ClassifyNonAscii(c);
     }
 
-    private static CharClass[] Builds_asciiBase()
+    /// <summary>
+    /// Classifies a rune. Delimiters are scheme-specific, so the caller
+    /// resolves them (see <see cref="BonusTable.Classify(Rune)"/>).
+    /// </summary>
+    internal static CharClass Of(Rune rune, bool isDelimiter)
+    {
+        if (isDelimiter)
+        {
+            return CharClass.Delimiter;
+        }
+
+        if (rune.IsAscii)
+        {
+            return s_asciiBase[rune.Value];
+        }
+
+        if (Rune.IsLower(rune))
+        {
+            return CharClass.Lower;
+        }
+
+        if (Rune.IsUpper(rune))
+        {
+            return CharClass.Upper;
+        }
+
+        if (Rune.IsNumber(rune))
+        {
+            return CharClass.Number;
+        }
+
+        if (Rune.IsLetter(rune))
+        {
+            return CharClass.Letter;
+        }
+
+        if (Rune.IsWhiteSpace(rune))
+        {
+            return CharClass.White;
+        }
+
+        return CharClass.NonWord;
+    }
+
+    private static CharClass[] BuildAsciiBase()
     {
         CharClass[] table = new CharClass[128];
 

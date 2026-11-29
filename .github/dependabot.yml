@@ -8,10 +8,3 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-  - package-ecosystem: dotnet-sdk
-    directory: "/"
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: "dotnet-sdk"
-        versions: [">= 11"]
