@@ -5,6 +5,9 @@ C# fuzzy finding library, with an embeddable terminal UI. **Work in progress.**
 One package: `FuzzyFinder` — the matching + ranking library, plus an embeddable selection
 UI (namespace `FuzzyFinder.Tui`) once it lands.
 
+Runtime dependency: [Terminal.Gui](https://github.com/tui-cs/Terminal.Gui) (MIT), used by the
+TUI.
+
 See [PROPOSAL-fuzzy-lib.md](PROPOSAL-fuzzy-lib.md) for the design and the planned milestones.
 
 ## Packages

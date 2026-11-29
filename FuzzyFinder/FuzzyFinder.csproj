@@ -7,11 +7,11 @@
     <!-- NuGet metadata -->
     <PackageId>FuzzyFinder</PackageId>
     <Authors>mammothb</Authors>
-    <Description>Fuzzy matching and ranking library. Powers FuzzyFinder.Tui and other fuzzy finders.</Description>
+    <Description>Fuzzy matching and ranking library with an embeddable terminal UI.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/mammothb/FuzzyFinder</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>fuzzy finder fuzzy-search matching</PackageTags>
+    <PackageTags>fuzzy finder fuzzy-search matching tui terminal</PackageTags>
     <PackageProjectUrl>https://github.com/mammothb/FuzzyFinder</PackageProjectUrl>
   </PropertyGroup>
 
@@ -22,6 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Terminal backend for the embeddable TUI. -->
+    <PackageReference Include="Terminal.Gui" />
     <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" />
     <PackageReference Include="Roslynator.Analyzers">
       <PrivateAssets>all</PrivateAssets>
