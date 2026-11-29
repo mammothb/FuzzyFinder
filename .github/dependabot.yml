@@ -12,3 +12,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "dotnet-sdk"
+        versions: [">= 11"]
