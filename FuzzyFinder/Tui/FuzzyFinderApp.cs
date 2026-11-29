@@ -1,0 +1,211 @@
+using System.Collections.ObjectModel;
+using Terminal.Gui.App;
+using Terminal.Gui.Input;
+using Terminal.Gui.Time;
+using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
+
+namespace FuzzyFinder.Tui;
+
+/// <summary>
+/// Options for the terminal host.
+/// </summary>
+public sealed record FuzzyTuiOptions
+{
+    /// <summary>The window title. Defaults to an empty title.</summary>
+    public string Title { get; init; } = string.Empty;
+
+    /// <summary>How many rows to show at a time. Defaults to 20.</summary>
+    public int PageSize { get; init; } = 20;
+
+    /// <summary>Whether more than one item can be selected. Defaults to false.</summary>
+    public bool MultiSelect { get; init; }
+
+    /// <summary>The key bindings. Defaults to <see cref="FuzzyKeyMap.Default"/>.</summary>
+    public FuzzyKeyMap Keys { get; init; } = FuzzyKeyMap.Default;
+}
+
+/// <summary>
+/// An embeddable fuzzy picker: shows a query line and the matching candidates, and
+/// returns what the user selected.
+/// </summary>
+/// <typeparam name="T">The candidate type.</typeparam>
+public sealed class FuzzyFinderApp<T>
+{
+    private readonly FuzzyTuiOptions _options;
+    private readonly Func<T, string> _selector;
+
+    /// <summary>
+    /// Creates a host.
+    /// </summary>
+    /// <param name="options">Host options.</param>
+    /// <param name="selector">Returns the text to display for a candidate.</param>
+    public FuzzyFinderApp(FuzzyTuiOptions options, Func<T, string> selector)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(selector);
+
+        _options = options;
+        _selector = selector;
+    }
+
+    /// <summary>
+    /// Runs the picker and returns the selection.
+    /// </summary>
+    /// <param name="items">The candidates to choose from.</param>
+    /// <returns>
+    /// The selection. <see cref="FuzzySelectionResult{T}.IsAborted"/> is true
+    /// when the user abandoned the session.
+    /// </returns>
+    /// <remarks>
+    /// This blocks until the session ends, because the terminal owns the thread
+    /// while the picker is up. Use <see cref="RunAsync"/> to keep the calling
+    /// thread free.
+    /// </remarks>
+    public FuzzySelectionResult<T> Run(IReadOnlyList<T> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        FuzzySelectionModel<T> model = new(
+            _selector,
+            new FuzzyModelOptions
+            {
+                MultiSelect = _options.MultiSelect,
+                PageSize = _options.PageSize,
+            }
+        );
+
+        model.SetItems(items);
+
+        using IApplication app = Application.Create(new SystemTimeProvider());
+        app.Init(string.Empty);
+
+        try
+        {
+            Window window = new() { Title = _options.Title };
+            TextField query = new()
+            {
+                X = 0,
+                Y = 0,
+                Width = Dim.Fill(),
+            };
+            ListView results = new()
+            {
+                X = 0,
+                Y = 1,
+                Width = Dim.Fill(),
+                Height = Dim.Fill(),
+            };
+
+            window.Add(query);
+            window.Add(results);
+
+            query.ValueChanged += (_, e) =>
+            {
+                model.SetQuery(e.NewValue ?? string.Empty);
+                UpdateRows(results, model);
+            };
+
+            results.ValueChanged += (_, e) =>
+            {
+                if (e.NewValue is int index)
+                {
+                    model.Cursor = model.FirstVisibleIndex + index;
+                }
+            };
+
+            window.KeyDown += (_, key) => Handle(key, model, query, results, window);
+
+            UpdateRows(results, model);
+            query.SetFocus();
+
+            Exception? failure = null;
+            app.Run(
+                window,
+                exception =>
+                {
+                    failure = exception;
+                    return true;
+                }
+            );
+
+            if (failure is not null)
+            {
+                throw new InvalidOperationException("The picker failed.", failure);
+            }
+
+            return model.Accept();
+        }
+        finally
+        {
+            app.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Runs the picker and returns the selection, without blocking the calling thread.
+    /// </summary>
+    /// <param name="items">The candidates to choose from.</param>
+    /// <param name="cancellationToken">Cancels the session.</param>
+    public async Task<FuzzySelectionResult<T>> RunAsync(
+        IReadOnlyList<T> items,
+        CancellationToken cancellationToken = default
+    ) => await Task.Run(() => Run(items), cancellationToken).ConfigureAwait(false);
+
+    private void Handle(
+        Key key,
+        FuzzySelectionModel<T> model,
+        TextField query,
+        ListView results,
+        Window window
+    )
+    {
+        FuzzyAction? action = _options.Keys.ActionFor(key);
+
+        if (action is null)
+        {
+            return;
+        }
+
+        switch (action)
+        {
+            case FuzzyAction.Accept:
+                window.RequestStop();
+                break;
+            case FuzzyAction.Abort:
+                model.Abort();
+                window.RequestStop();
+                break;
+            case FuzzyAction.ClearQuery:
+                query.Value = string.Empty;
+                break;
+            case FuzzyAction.DeleteWord:
+                query.KillWordBackwards();
+                break;
+            case FuzzyAction.Toggle:
+                model.ToggleSelection();
+                UpdateRows(results, model);
+                break;
+            case FuzzyAction.ToggleAll:
+                model.ToggleAll();
+                UpdateRows(results, model);
+                break;
+            case FuzzyAction.Reverse:
+                model.Reverse();
+                UpdateRows(results, model);
+                break;
+        }
+    }
+
+    private static void UpdateRows(ListView results, FuzzySelectionModel<T> model)
+    {
+        ObservableCollection<FuzzyRow> rows = [.. model.GetVisibleRows()];
+        results.SetSource(rows);
+
+        if (rows.Count > 0)
+        {
+            int selection = Math.Clamp(model.Cursor - model.FirstVisibleIndex, 0, rows.Count - 1);
+            results.SetSelection(selection, false);
+        }
+    }
+}
