@@ -74,4 +74,119 @@ public class FuzzyMatcherTests
         Should.Throw<ArgumentNullException>(() => FuzzyMatcher.IsMatch(null!, "f"));
         Should.Throw<ArgumentNullException>(() => FuzzyMatcher.IsMatch("foo", null!));
     }
+
+    [Fact]
+    public void Match_FindsEveryMatchThatAnIndependentSubsequenceCheckFinds()
+    {
+        foreach ((string text, string pattern) in GeneratedCorpus())
+        {
+            bool expected = IsSubsequence(text, pattern);
+
+            FuzzyMatcher
+                .Match(text, pattern)
+                .IsMatch.ShouldBe(expected, $"text: '{text}', pattern: '{pattern}'");
+        }
+    }
+
+    [Fact]
+    public void Match_PositionsSatisfyTheInvariants_ForGeneratedInput()
+    {
+        foreach ((string text, string pattern) in GeneratedCorpus())
+        {
+            MatchResult result = FuzzyMatcher.Match(text, pattern);
+
+            if (!result.IsMatch)
+            {
+                result.Positions.ShouldBeEmpty();
+                continue;
+            }
+
+            result.Positions.Count.ShouldBe(pattern.Length);
+            result.Start.ShouldBe(result.Positions[0]);
+            result.End.ShouldBe(result.Positions[^1] + 1);
+
+            for (int i = 0; i < pattern.Length; i++)
+            {
+                int position = result.Positions[i];
+
+                char.ToLowerInvariant(text[position]).ShouldBe(char.ToLowerInvariant(pattern[i]));
+
+                if (i > 0)
+                {
+                    position.ShouldBeGreaterThan(result.Positions[i - 1]);
+                }
+            }
+        }
+    }
+
+    private static (string Text, string Pattern)[] GeneratedCorpus()
+    {
+        const int Size = 500;
+        Random random = new(20261129);
+        (string, string)[] corpus = new (string, string)[Size];
+
+        for (int i = 0; i < Size; i++)
+        {
+            corpus[i] = (RandomText(random), RandomPattern(random));
+        }
+
+        return corpus;
+    }
+
+    private static string RandomText(Random random)
+    {
+        const string alphabet = "abcdeXYZ._-/ 0123";
+        int length = random.Next(0, 32);
+        char[] characters = new char[length];
+
+        for (int i = 0; i < length; i++)
+        {
+            characters[i] = alphabet[random.Next(alphabet.Length)];
+        }
+
+        return new string(characters);
+    }
+
+    private static string RandomPattern(Random random)
+    {
+        const string alphabet = "abcxyz0123._-";
+        int length = random.Next(1, 5);
+        char[] characters = new char[length];
+
+        for (int i = 0; i < length; i++)
+        {
+            characters[i] = alphabet[random.Next(alphabet.Length)];
+        }
+
+        return new string(characters);
+    }
+
+    private static bool IsSubsequence(string text, string pattern)
+    {
+        int index = 0;
+
+        foreach (char c in pattern)
+        {
+            char target = char.ToLowerInvariant(c);
+            bool found = false;
+
+            while (index < text.Length)
+            {
+                char candidate = char.ToLowerInvariant(text[index++]);
+
+                if (candidate == target)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

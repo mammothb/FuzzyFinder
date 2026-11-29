@@ -94,6 +94,58 @@ public class FuzzyMatchTests
     }
 
     [Theory]
+    [MemberData(nameof(ReferenceCases))]
+    public void Match_PositionsSatisfyTheInvariants(
+        string text,
+        string pattern,
+        bool caseSensitive,
+        int expectedStart,
+        int expectedEnd,
+        int expectedScore
+    )
+    {
+        MatchResult result = FuzzyMatcher.Match(
+            text,
+            pattern,
+            new FuzzyOptions { Case = caseSensitive ? CaseMode.Respect : CaseMode.Ignore }
+        );
+
+        if (!result.IsMatch)
+        {
+            result.Positions.ShouldBeEmpty();
+            return;
+        }
+
+        result.Score.ShouldBe(expectedScore);
+        result.Start.ShouldBe(expectedStart);
+        result.End.ShouldBe(expectedEnd);
+        result.Positions.Count.ShouldBe(pattern.Length);
+        result.Positions[0].ShouldBe(result.Start);
+        result.Positions[^1].ShouldBe(result.End - 1);
+
+        for (int i = 0; i < pattern.Length; i++)
+        {
+            int position = result.Positions[i];
+            char matched = text[position];
+            char expected = pattern[i];
+
+            if (caseSensitive)
+            {
+                matched.ShouldBe(expected);
+            }
+            else
+            {
+                char.ToLowerInvariant(matched).ShouldBe(char.ToLowerInvariant(expected));
+            }
+
+            if (i > 0)
+            {
+                position.ShouldBeGreaterThan(result.Positions[i - 1]);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("fooBarbaz", "oBZ")]
     [InlineData("fooBarbaz", "fooBarbazz")]
     [InlineData("Foo Bar Baz", "fbb")]
