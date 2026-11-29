@@ -3,7 +3,7 @@ namespace FuzzyFinder.Tui;
 /// <summary>
 /// Options for the selection model.
 /// </summary>
-public sealed record FuzzyModelOptions
+public sealed record FuzzyStateOptions
 {
     /// <summary>Whether more than one item can be selected. Defaults to false.</summary>
     public bool MultiSelect { get; init; }

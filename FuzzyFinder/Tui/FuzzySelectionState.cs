@@ -9,10 +9,10 @@ namespace FuzzyFinder.Tui;
 /// This type knows nothing about the terminal. It can be driven and tested without
 /// one, which is what makes the behaviour of a picker testable.
 /// </remarks>
-public sealed class FuzzySelectionModel<T>
+public sealed class FuzzySelectionState<T>
 {
     private readonly Func<T, string> _selector;
-    private readonly FuzzyModelOptions _options;
+    private readonly FuzzyStateOptions _options;
     private readonly FuzzyRanker<T> _ranker;
     private readonly HashSet<int> _selected = [];
     private IReadOnlyList<T> _items = [];
@@ -24,12 +24,12 @@ public sealed class FuzzySelectionModel<T>
     /// </summary>
     /// <param name="selector">Returns the text to match for a candidate.</param>
     /// <param name="options">Model options, or <see langword="null"/> for the defaults.</param>
-    public FuzzySelectionModel(Func<T, string> selector, FuzzyModelOptions? options = null)
+    public FuzzySelectionState(Func<T, string> selector, FuzzyStateOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(selector);
 
         _selector = selector;
-        _options = options ?? new FuzzyModelOptions();
+        _options = options ?? new FuzzyStateOptions();
         _ranker = new FuzzyRanker<T>(_selector, _options.Matching);
     }
 

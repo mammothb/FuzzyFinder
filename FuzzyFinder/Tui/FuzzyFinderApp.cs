@@ -66,9 +66,9 @@ public sealed class FuzzyFinderApp<T>
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        FuzzySelectionModel<T> model = new(
+        FuzzySelectionState<T> model = new(
             _selector,
-            new FuzzyModelOptions
+            new FuzzyStateOptions
             {
                 MultiSelect = _options.MultiSelect,
                 PageSize = _options.PageSize,
@@ -162,7 +162,7 @@ public sealed class FuzzyFinderApp<T>
 
     private bool Handle(
         Key key,
-        FuzzySelectionModel<T> model,
+        FuzzySelectionState<T> model,
         TextField query,
         ListView results,
         Window window
@@ -207,7 +207,7 @@ public sealed class FuzzyFinderApp<T>
         return true;
     }
 
-    private static void UpdateRows(ListView results, FuzzySelectionModel<T> model)
+    private static void UpdateRows(ListView results, FuzzySelectionState<T> model)
     {
         ObservableCollection<FuzzyRow> rows = [.. model.GetVisibleRows()];
         results.SetSource(rows);

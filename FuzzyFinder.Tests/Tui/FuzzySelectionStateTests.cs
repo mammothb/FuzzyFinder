@@ -5,12 +5,12 @@ namespace FuzzyFinder.Tests.Tui;
 /// <summary>
 /// The selection model: ranking, cursor, selection and the rows it exposes.
 /// </summary>
-public class FuzzySelectionModelTests
+public class FuzzySelectionStateTests
 {
     [Fact]
     public void SetItems_RanksEveryCandidate_ForAnEmptyQuery()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
 
         model.SetItems(["foo", "bar"]);
 
@@ -21,7 +21,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void SetQuery_NarrowsTheMatches()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
 
         model.SetQuery("foo");
@@ -32,7 +32,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Cursor_StaysWithinTheMatches()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
         model.SetQuery("foo");
 
@@ -46,7 +46,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void MoveCursor_MovesByTheGivenAmount()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
 
         model.MoveCursor(1);
@@ -59,7 +59,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Accept_ReturnsTheCursorRow_InSingleSelectMode()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
 
         model.MoveCursor(1);
@@ -73,9 +73,9 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Accept_ReturnsTheSelectedRows_InMultiSelectMode()
     {
-        FuzzySelectionModel<string> model = new(
+        FuzzySelectionState<string> model = new(
             item => item,
-            new FuzzyModelOptions { MultiSelect = true }
+            new FuzzyStateOptions { MultiSelect = true }
         );
         model.SetItems(["foo", "bar", "foobar"]);
 
@@ -92,9 +92,9 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Accept_ReturnsNothing_WhenNothingWasSelected_InMultiSelectMode()
     {
-        FuzzySelectionModel<string> model = new(
+        FuzzySelectionState<string> model = new(
             item => item,
-            new FuzzyModelOptions { MultiSelect = true }
+            new FuzzyStateOptions { MultiSelect = true }
         );
         model.SetItems(["foo", "bar"]);
 
@@ -104,7 +104,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Abort_MakesAcceptReportAnAbort()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo"]);
 
         model.Abort();
@@ -117,9 +117,9 @@ public class FuzzySelectionModelTests
     [Fact]
     public void ToggleSelection_TogglesTheCurrentRow()
     {
-        FuzzySelectionModel<string> model = new(
+        FuzzySelectionState<string> model = new(
             item => item,
-            new FuzzyModelOptions { MultiSelect = true }
+            new FuzzyStateOptions { MultiSelect = true }
         );
         model.SetItems(["foo", "bar"]);
 
@@ -133,9 +133,9 @@ public class FuzzySelectionModelTests
     [Fact]
     public void ToggleAll_SelectsEveryMatch_ThenClearsThem()
     {
-        FuzzySelectionModel<string> model = new(
+        FuzzySelectionState<string> model = new(
             item => item,
-            new FuzzyModelOptions { MultiSelect = true }
+            new FuzzyStateOptions { MultiSelect = true }
         );
         model.SetItems(["foo", "bar"]);
 
@@ -149,7 +149,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void SetQuery_KeepsTheCursorOnTheSameItem_WhenItStillMatches()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["aaa", "foobar", "bbb"]);
 
         model.MoveCursor(1);
@@ -164,9 +164,9 @@ public class FuzzySelectionModelTests
     [Fact]
     public void GetVisibleRows_ReturnsAPage_FollowingTheCursor()
     {
-        FuzzySelectionModel<string> model = new(
+        FuzzySelectionState<string> model = new(
             item => item,
-            new FuzzyModelOptions { PageSize = 2 }
+            new FuzzyStateOptions { PageSize = 2 }
         );
         model.SetItems(["a", "b", "c", "d", "e"]);
 
@@ -181,7 +181,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void GetVisibleRows_MergesConsecutiveMatchesIntoRanges()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foobar"]);
 
         model.SetQuery("foo");
@@ -194,7 +194,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void GetVisibleRows_SplitsSeparatedMatchesIntoRanges()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["f_o_bar"]);
 
         model.SetQuery("fb");
@@ -206,7 +206,7 @@ public class FuzzySelectionModelTests
     [Fact]
     public void Reverse_ReversesTheOrderOfTheCandidates()
     {
-        FuzzySelectionModel<string> model = new(item => item);
+        FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["aaa", "bbb"]);
 
         model.IsReversed.ShouldBeFalse();
