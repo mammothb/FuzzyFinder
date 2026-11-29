@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
@@ -27,6 +26,11 @@ public sealed record FuzzyTuiOptions
 
     /// <summary>The key bindings. Defaults to <see cref="FuzzyKeyMap.Default"/>.</summary>
     public FuzzyKeyMap Keys { get; init; } = FuzzyKeyMap.Default;
+
+    /// <summary>
+    /// The colour of the characters that matched the query. Defaults to a cyan.
+    /// </summary>
+    public Color MatchColor { get; init; } = new(0x4E, 0xC9, 0xB0, 0xFF);
 }
 
 /// <summary>
@@ -90,7 +94,7 @@ public sealed class FuzzyFinderApp<T>
 
             // The matches fill the screen, the prompt sits under them, and the
             // status line is the last row.
-            ListView results = new()
+            FuzzyRowList results = new(_options.MatchColor)
             {
                 X = 0,
                 Y = 0,
@@ -156,14 +160,6 @@ public sealed class FuzzyFinderApp<T>
                 UpdateRows(results, status, model);
             };
 
-            results.ValueChanged += (_, e) =>
-            {
-                if (e.NewValue is int index)
-                {
-                    model.Cursor = model.FirstVisibleIndex + index;
-                }
-            };
-
             // The keys are handled on the focused view: the text field consumes
             // Enter for itself, so a handler on the window alone would never see it.
             void OnKey(Key key)
@@ -219,7 +215,7 @@ public sealed class FuzzyFinderApp<T>
         Key key,
         FuzzySelectionState<T> model,
         TextField query,
-        ListView results,
+        FuzzyRowList results,
         Label status,
         Window window
     )
@@ -263,16 +259,16 @@ public sealed class FuzzyFinderApp<T>
         return true;
     }
 
-    private static void UpdateRows(ListView results, Label status, FuzzySelectionState<T> model)
+    private static void UpdateRows(FuzzyRowList results, Label status, FuzzySelectionState<T> model)
     {
-        ObservableCollection<FuzzyRow> rows = [.. model.GetVisibleRows()];
-        results.SetSource(rows);
+        IReadOnlyList<FuzzyRow> rows = model.GetVisibleRows();
 
-        if (rows.Count > 0)
-        {
-            int selection = Math.Clamp(model.Cursor - model.FirstVisibleIndex, 0, rows.Count - 1);
-            results.SetSelection(selection, false);
-        }
+        int cursor =
+            rows.Count > 0
+                ? Math.Clamp(model.Cursor - model.FirstVisibleIndex, 0, rows.Count - 1)
+                : -1;
+
+        results.SetRows(rows, cursor);
 
         status.Text = model.IsMultiSelect
             ? $"{model.MatchCount}/{model.TotalCount} ({model.SelectedCount})"
