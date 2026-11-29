@@ -34,8 +34,8 @@ hooks = [
     args = [
       "roslynator",
       "analyze",
-      "src/FuzzyFinder/FuzzyFinder.csproj",
-      "tests/FuzzyFinder.Tests/FuzzyFinder.Tests.csproj",
+      "FuzzyFinder/FuzzyFinder.csproj",
+      "FuzzyFinder.Tests/FuzzyFinder.Tests.csproj",
       "--severity-level",
       "warning",
       "--ignore-compiler-diagnostics",

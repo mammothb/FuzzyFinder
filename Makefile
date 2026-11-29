@@ -1,6 +1,6 @@
 .PHONY: restore build test pack publish clean coverage coverage-report
 
-CORE := src/FuzzyFinder/FuzzyFinder.csproj
+CORE := FuzzyFinder/FuzzyFinder.csproj
 
 restore:
 	dotnet restore

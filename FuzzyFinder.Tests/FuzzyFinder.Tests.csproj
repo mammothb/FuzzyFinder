@@ -28,6 +28,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/FuzzyFinder/FuzzyFinder.csproj" />
+    <ProjectReference Include="../FuzzyFinder/FuzzyFinder.csproj" />
   </ItemGroup>
 </Project>

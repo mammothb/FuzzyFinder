@@ -21,20 +21,20 @@ binaries in GitHub releases, so `FuzzyFinder` stays the only package on nuget.or
 ## Layout
 
 ```
-src/FuzzyFinder/          # package FuzzyFinder (assembly FuzzyFinder)
-tests/FuzzyFinder.Tests/  # mirrors src/FuzzyFinder
+FuzzyFinder/          # the library — package and assembly FuzzyFinder
+FuzzyFinder.Tests/    # tests, mirroring the library
 ```
 
 Source layout inside the library:
 
 ```
-src/FuzzyFinder/
+FuzzyFinder/
 ├── FuzzyOptions.cs, FuzzyMatcher.cs, MatchResult.cs   # namespace FuzzyFinder
 ├── Ranking/                                             # namespace FuzzyFinder
 └── Tui/                                                 # namespace FuzzyFinder.Tui
 ```
 
-A `src/FuzzyFinder.Cli/` console tool may be added later; it is a thin shell over the library.
+A `FuzzyFinder.Cli/` console tool may be added later; it is a thin shell over the library.
 
 ## Build
 
