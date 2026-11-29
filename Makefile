@@ -1,9 +1,6 @@
 .PHONY: restore build test pack publish clean coverage coverage-report
 
 CORE := src/FuzzyFinder/FuzzyFinder.csproj
-# FuzzyFinder.Tui is built and tested but not packed yet: it has no public API
-# until the TUI lands. Pack it once src/FuzzyFinder.Tui has types to ship.
-TUI := src/FuzzyFinder.Tui/FuzzyFinder.Tui.csproj
 
 restore:
 	dotnet restore

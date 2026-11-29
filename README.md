@@ -2,9 +2,8 @@
 
 C# fuzzy finding library, with an embeddable terminal UI. **Work in progress.**
 
-The primary deliverable is the library: `FuzzyFinder` does fuzzy matching and ranking with
-no dependencies. `FuzzyFinder.Tui` is an optional package that embeds a selection UI into
-your app.
+One package: `FuzzyFinder` — the matching + ranking library, plus an embeddable selection
+UI (namespace `FuzzyFinder.Tui`) once it lands.
 
 See [PROPOSAL-fuzzy-lib.md](PROPOSAL-fuzzy-lib.md) for the design and the planned milestones.
 
@@ -12,23 +11,30 @@ See [PROPOSAL-fuzzy-lib.md](PROPOSAL-fuzzy-lib.md) for the design and the planne
 
 | Package | Contents | Status |
 | --- | --- | --- |
-| `FuzzyFinder` | matching + ranking library | planned (M1) |
-| `FuzzyFinder.Tui` | embeddable selection UI | planned (M3) |
-| `FuzzyFinder.Cli` | optional console tool | planned (M4, optional) |
+| `FuzzyFinder` | matching + ranking library, embeddable TUI | planned (M1 matcher, M3 TUI) |
 
 `0.0.1` is published as an empty placeholder to reserve the package ID.
+
+The optional `fuzzy` console tool is **not** a NuGet package — it ships as self-contained
+binaries in GitHub releases, so `FuzzyFinder` stays the only package on nuget.org.
 
 ## Layout
 
 ```
-src/FuzzyFinder/          # package FuzzyFinder
-src/FuzzyFinder.Tui/      # package FuzzyFinder.Tui
-tests/FuzzyFinder.Tests/
-tests/FuzzyFinder.Tui.Tests/
+src/FuzzyFinder/          # package FuzzyFinder (assembly FuzzyFinder)
+tests/FuzzyFinder.Tests/  # mirrors src/FuzzyFinder
 ```
 
-A `src/FuzzyFinder.Cli/` console tool may be added later; it is a thin shell over the two
-libraries.
+Source layout inside the library:
+
+```
+src/FuzzyFinder/
+├── FuzzyOptions.cs, FuzzyMatcher.cs, MatchResult.cs   # namespace FuzzyFinder
+├── Ranking/                                             # namespace FuzzyFinder
+└── Tui/                                                 # namespace FuzzyFinder.Tui
+```
+
+A `src/FuzzyFinder.Cli/` console tool may be added later; it is a thin shell over the library.
 
 ## Build
 
