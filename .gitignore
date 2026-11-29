@@ -56,3 +56,6 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Design docs (working notes, not part of the repo)
+PROPOSAL-*.md
