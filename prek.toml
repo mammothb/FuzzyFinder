@@ -26,21 +26,4 @@ hooks = [
     files = "\\.cs$",
     pass_filenames = false,
   },
-  {
-    id = "roslynator",
-    name = "roslynator analyze",
-    language = "system",
-    entry = "dotnet",
-    args = [
-      "roslynator",
-      "analyze",
-      "FuzzyFinder/FuzzyFinder.csproj",
-      "FuzzyFinder.Tests/FuzzyFinder.Tests.csproj",
-      "--severity-level",
-      "warning",
-      "--ignore-compiler-diagnostics",
-    ],
-    files = "\\.cs$",
-    pass_filenames = false,
-  },
 ]

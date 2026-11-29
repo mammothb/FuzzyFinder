@@ -1,6 +1,7 @@
-.PHONY: restore build test pack publish clean coverage coverage-report
+.PHONY: restore build test pack publish clean coverage coverage-report lint
 
 CORE := FuzzyFinder/FuzzyFinder.csproj
+TESTS := FuzzyFinder.Tests/FuzzyFinder.Tests.csproj
 
 restore:
 	dotnet restore
@@ -17,6 +18,15 @@ pack: test
 publish: pack
 	@echo "Package ready: ./nupkgs/"
 	@ls -la ./nupkgs/*.nupkg 2>/dev/null || echo "No .nupkg found"
+
+# --- Lint ---
+
+# Formatting (CSharpier) and code analysis (Roslynator). The analyzer needs the
+# projects compiled, so this is a CI step rather than a pre-commit hook.
+lint: restore
+	dotnet tool restore
+	dotnet csharpier check .
+	dotnet roslynator analyze $(CORE) $(TESTS) --severity-level warning --ignore-compiler-diagnostics
 
 clean:
 	rm -rf ./nupkgs ./coverage
