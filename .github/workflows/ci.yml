@@ -7,10 +7,14 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -19,7 +23,9 @@ jobs:
           persist-credentials: false
       - name: Setup - DotNet
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
-      - name: Build
-        run: make build
-      - name: Pack - Dry Run
+      # make pack = restore → build → test → pack. Packing here catches
+      # packaging errors (nuspec, README/LICENSE/NOTICE, TFM) that only
+      # surface at pack time — the release workflow packs, so a break must
+      # not wait for a release.
+      - name: Build, Test and Pack
         run: make pack
