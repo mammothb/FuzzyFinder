@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Tests.Internal;
+namespace FuzzyFinder.Tests;
 
 /// <summary>
 /// The fuzzy match: scores, offsets and matched positions.

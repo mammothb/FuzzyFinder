@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// A text decoded into runes, with the UTF-16 offset of each rune.

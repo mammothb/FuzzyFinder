@@ -1,4 +1,4 @@
-namespace FuzzyFinder.Internal;
+namespace FuzzyFinder;
 
 /// <summary>
 /// Options resolved for one match: the effective case sensitivity and the bonus table
