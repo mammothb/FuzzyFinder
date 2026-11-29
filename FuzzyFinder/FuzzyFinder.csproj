@@ -3,22 +3,35 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- NuGet metadata -->
     <PackageId>FuzzyFinder</PackageId>
     <Authors>mammothb</Authors>
-    <Description>Placeholder package reserving the FuzzyFinder package ID. C# fuzzy finder library (work in progress).</Description>
+    <Description>Fuzzy matching and ranking library with an embeddable terminal UI.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/mammothb/FuzzyFinder</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>fuzzy finder fuzzy-search matching</PackageTags>
+    <PackageTags>fuzzy finder fuzzy-search matching tui terminal</PackageTags>
     <PackageProjectUrl>https://github.com/mammothb/FuzzyFinder</PackageProjectUrl>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="\" />
+    <None Include="../LICENSE" Pack="true" PackagePath="\" />
+    <None Include="../NOTICE" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GitVersion.MsBuild" Version="6.8.2" PrivateAssets="all" />
+    <!-- Terminal backend for the embeddable TUI. -->
+    <PackageReference Include="Terminal.Gui" />
+    <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FuzzyFinder.Tests" />
   </ItemGroup>
 </Project>

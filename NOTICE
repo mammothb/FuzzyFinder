@@ -1,0 +1,41 @@
+FuzzyFinder — fuzzy matching library and embeddable TUI
+Copyright (C) 2026 mmb L
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the MIT License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MIT License for more details.
+
+You should have received a copy of the MIT License along with
+this program (see LICENSE).  If not, see <https://opensource.org/licenses/MIT>.
+
+--------------------------------------------------------------------
+
+Third-party components
+======================
+
+MIT-licensed works whose copyright notices are reproduced here, as required
+by their terms when their code is redistributed. Each is used as described
+below; the full MIT text of each project applies to the portions taken.
+
+1. fzf — fuzzy matching algorithm and scoring constants
+   https://github.com/junegunn/fzf
+   The matching algorithm (FuzzyMatchV2) and its scoring constants are
+   ported from fzf. Copyright (c) 2013-2026 Junegunn Choi. MIT License.
+
+2. skim — ranking model and parallel ranking pipeline design
+   https://github.com/skim-rs/skim
+   The rank/tie-break model, the item pool and the parallel ranking
+   pipeline follow skim's design. No code is copied.
+   Copyright (c) 2016 Jinzhou Zhang. MIT License.
+
+3. Terminal.Gui — terminal UI toolkit (NuGet dependency)
+   https://github.com/tui-cs/Terminal.Gui
+   Used as a package dependency; its own license ships with the package.
+   Copyright 2007-2011 Novell Inc, Copyright 2017 Microsoft Corp.
+   MIT License.

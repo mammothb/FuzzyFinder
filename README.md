@@ -1,23 +1,15 @@
 # FuzzyFinder
 
-C# fuzzy finder library. **Work in progress.**
+C# fuzzy matching and ranking library with an embeddable terminal UI.
 
-This package currently ships as a placeholder: the `FuzzyFinder` package ID is
-reserved on nuget.org and the public API will land in a later version.
-
-## Install
+## Build
 
 ```bash
-dotnet add package FuzzyFinder
+make              # restore → build (Release) → test → pack
+make test         # test only
+make pack         # full pipeline, output to ./nupkgs/
 ```
-
-## Status
-
-| Version  | Contents                                  |
-| -------- | ----------------------------------------- |
-| `0.0.1`  | Placeholder (reserved package ID)         |
-| `0.1.0+` | Public API (planned)                      |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) — see [NOTICE](NOTICE) for third-party attributions.
