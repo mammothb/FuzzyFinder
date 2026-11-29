@@ -15,14 +15,15 @@ internal static class FuzzyMatch
 {
     /// <summary>
     /// Largest score matrix that will be allocated. Beyond this the match is
-    /// computed with a greedy scan instead of the dynamic program.
+    /// computed with the greedy matcher instead of the dynamic program.
     /// </summary>
-    /// <remarks>
-    /// ponytail: the greedy fallback is approximate. It exists so that a
-    /// pathological query cannot allocate an unbounded matrix; replace it with
-    /// the faithful greedy matcher when the edge-case work lands.
-    /// </remarks>
     private const int MaxMatrixCells = 4_000_000;
+
+    /// <summary>
+    /// Longest pattern the dynamic program will handle. Longer patterns are
+    /// matched greedily.
+    /// </summary>
+    private const int MaxPatternLength = 1000;
 
     /// <summary>
     /// Matches <paramref name="pattern"/> against <paramref name="text"/> and
@@ -72,9 +73,12 @@ internal static class FuzzyMatch
 
         int windowLength = windowEnd - windowStart + 1;
 
-        if ((long)windowLength * pattern.Length > MaxMatrixCells)
+        if (
+            (long)windowLength * pattern.Length > MaxMatrixCells
+            || pattern.Length > MaxPatternLength
+        )
         {
-            return Greedy(text, haystack, needle, windowStart, windowEnd, table);
+            return MatchGreedy(text, pattern, caseSensitive, table);
         }
 
         // Phase 2 - bonus per position, and the score of the first pattern character.
@@ -363,68 +367,102 @@ internal static class FuzzyMatch
     /// Approximate match used when the score matrix would be too large: the leftmost
     /// subsequence occurrence, scored with the same rules.
     /// </summary>
-    private static MatchResult Greedy(
+    /// <summary>
+    /// Greedy matching: finds the first occurrence of the pattern as a subsequence,
+    /// then the leftmost alignment of it, and scores that span.
+    /// </summary>
+    /// <remarks>
+    /// Used when the score matrix would be too large. It is linear in the length of
+    /// the text, and it finds the first match rather than the best-scoring one.
+    /// </remarks>
+    private static MatchResult MatchGreedy(
         RuneText text,
-        Rune[] haystack,
-        Rune[] needle,
-        int windowStart,
-        int windowEnd,
+        Rune[] pattern,
+        bool caseSensitive,
         BonusTable table
     )
     {
-        List<int> matched = new(needle.Length);
-        int index = windowStart;
-        int score = 0;
-        CharClass previousClass = table.InitialClass;
-        bool inGap = false;
+        int start = -1;
+        int end = -1;
+        int patternIndex = 0;
 
-        for (int p = 0; p < needle.Length; p++)
+        // Forward scan for the first occurrence.
+        for (int index = 0; index < text.Length; index++)
         {
-            bool found = false;
+            Rune rune = text.Runes[index];
+            Rune comparable = caseSensitive ? rune : Rune.ToLowerInvariant(rune);
 
-            while (index <= windowEnd)
+            if (comparable == pattern[patternIndex])
             {
-                Rune rune = text.Runes[index];
-                CharClass characterClass = table.Classify(rune);
-                int bonus = table.BonusFor(previousClass, characterClass);
-
-                if (haystack[index] == needle[p])
+                if (start < 0)
                 {
-                    score += ScoreConstants.Match + bonus;
-                    previousClass = characterClass;
-                    inGap = false;
-                    matched.Add(index);
-                    index++;
-                    found = true;
-                    break;
+                    start = index;
                 }
 
-                score += inGap ? ScoreConstants.GapExtension : ScoreConstants.GapStart;
-                previousClass = characterClass;
-                inGap = true;
-                index++;
-            }
+                patternIndex++;
 
-            if (!found)
-            {
-                return MatchResult.NoMatch;
+                if (patternIndex == pattern.Length)
+                {
+                    end = index + 1;
+                    break;
+                }
             }
         }
 
+        if (start < 0 || end < 0)
+        {
+            return MatchResult.NoMatch;
+        }
+
+        // Backward scan for the leftmost alignment of the pattern within the span.
+        patternIndex = pattern.Length - 1;
+
+        for (int index = end - 1; index >= start; index--)
+        {
+            Rune rune = text.Runes[index];
+            Rune comparable = caseSensitive ? rune : Rune.ToLowerInvariant(rune);
+
+            if (comparable == pattern[patternIndex])
+            {
+                patternIndex--;
+
+                if (patternIndex < 0)
+                {
+                    start = index;
+                    break;
+                }
+            }
+        }
+
+        List<int> matched = new(pattern.Length);
+        int score = ScoreCalculator.Calculate(
+            text,
+            pattern,
+            start,
+            end,
+            caseSensitive,
+            table,
+            matched
+        );
+
         int[] positions = new int[matched.Count];
+
         for (int i = 0; i < matched.Count; i++)
         {
             positions[i] = text.OffsetOf(matched[i]);
         }
 
-        int lastRune = matched[^1];
+        int lastRune = matched.Count > 0 ? matched[^1] : start;
 
         return new MatchResult
         {
             IsMatch = true,
             Score = score,
-            Start = positions[0],
-            End = positions[^1] + text.Utf16LengthOf(lastRune),
+            Start = positions.Length > 0 ? positions[0] : text.OffsetOf(start),
+            End =
+                positions.Length > 0
+                    ? positions[^1] + text.Utf16LengthOf(lastRune)
+                    : text.OffsetOf(start),
             Positions = positions,
         };
     }

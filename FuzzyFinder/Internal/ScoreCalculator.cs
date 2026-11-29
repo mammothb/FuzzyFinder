@@ -26,6 +26,33 @@ internal static class ScoreCalculator
         int end,
         bool caseSensitive,
         BonusTable table
+    ) => Calculate(text, pattern, start, end, caseSensitive, table, null);
+
+    /// <summary>
+    /// Scores the runes in <c>[start, end)</c> against <paramref name="pattern"/>,
+    /// collecting the indices of the matched runes.
+    /// </summary>
+    /// <param name="text">The text being matched.</param>
+    /// <param name="pattern">
+    /// The pattern runes to compare against, already case-folded when the match is
+    /// case-insensitive.
+    /// </param>
+    /// <param name="start">Index of the first rune to score.</param>
+    /// <param name="end">Index after the last rune to score.</param>
+    /// <param name="caseSensitive">Whether characters are compared case-sensitively.</param>
+    /// <param name="table">The bonus table for the scheme.</param>
+    /// <param name="matched">
+    /// Receives the indices of the matched runes, in ascending order. May be
+    /// <see langword="null"/>.
+    /// </param>
+    internal static int Calculate(
+        RuneText text,
+        Rune[] pattern,
+        int start,
+        int end,
+        bool caseSensitive,
+        BonusTable table,
+        List<int>? matched
     )
     {
         int patternIndex = 0;
@@ -44,6 +71,7 @@ internal static class ScoreCalculator
 
             if (comparable == pattern[patternIndex])
             {
+                matched?.Add(index);
                 score += ScoreConstants.Match;
                 int bonus = table.BonusFor(previousClass, characterClass);
 
