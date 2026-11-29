@@ -39,6 +39,15 @@ public sealed class FuzzySelectionState<T>
     /// <summary>The number of matching candidates.</summary>
     public int MatchCount => _ranked.Count;
 
+    /// <summary>The number of candidates in total.</summary>
+    public int TotalCount => _items.Count;
+
+    /// <summary>The number of selected candidates.</summary>
+    public int SelectedCount => _selected.Count;
+
+    /// <summary>Whether more than one candidate can be selected.</summary>
+    public bool IsMultiSelect => _options.MultiSelect;
+
     /// <summary>Whether the candidate order is reversed.</summary>
     public bool IsReversed { get; private set; }
 

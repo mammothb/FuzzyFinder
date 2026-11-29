@@ -246,6 +246,8 @@ public sealed class FuzzyFinderApp<T>
             results.SetSelection(selection, false);
         }
 
-        status.Text = $"{model.MatchCount} matches";
+        status.Text = model.IsMultiSelect
+            ? $"{model.MatchCount}/{model.TotalCount} ({model.SelectedCount})"
+            : $"{model.MatchCount}/{model.TotalCount}";
     }
 }

@@ -115,6 +115,27 @@ public class FuzzySelectionStateTests
     }
 
     [Fact]
+    public void Counts_ReportTheMatchesTheCandidatesAndTheSelection()
+    {
+        FuzzySelectionState<string> model = new(
+            item => item,
+            new FuzzyStateOptions { MultiSelect = true }
+        );
+        model.SetItems(["foo", "bar", "baz"]);
+
+        model.TotalCount.ShouldBe(3);
+        model.MatchCount.ShouldBe(3);
+        model.SelectedCount.ShouldBe(0);
+        model.IsMultiSelect.ShouldBeTrue();
+
+        model.SetQuery("ba");
+        model.MatchCount.ShouldBe(2);
+
+        model.ToggleSelection();
+        model.SelectedCount.ShouldBe(1);
+    }
+
+    [Fact]
     public void ToggleSelection_TogglesTheCurrentRow()
     {
         FuzzySelectionState<string> model = new(
