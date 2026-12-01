@@ -49,10 +49,16 @@ public class FuzzySelectionStateTests
         FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
 
-        model.MoveCursor(1);
+        // The cursor starts on the last item.
+        model.Cursor.ShouldBe(2);
+
+        model.MoveCursor(-1);
         model.Cursor.ShouldBe(1);
 
         model.MoveCursor(-2);
+        model.Cursor.ShouldBe(0);
+
+        model.MoveCursor(-1);
         model.Cursor.ShouldBe(0);
     }
 
@@ -62,7 +68,10 @@ public class FuzzySelectionStateTests
         FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["foo", "bar", "foobar"]);
 
-        model.MoveCursor(1);
+        // The cursor starts on the last match, which is the best one.
+        model.Current!.Item.ShouldBe("foo");
+
+        model.MoveCursor(-1);
         FuzzySelectionResult<string> result = model.Accept();
 
         result.IsAborted.ShouldBeFalse();
@@ -80,7 +89,7 @@ public class FuzzySelectionStateTests
         model.SetItems(["foo", "bar", "foobar"]);
 
         model.ToggleSelection();
-        model.MoveCursor(2);
+        model.MoveCursor(-2);
         model.ToggleSelection();
 
         FuzzySelectionResult<string> result = model.Accept();
@@ -187,7 +196,7 @@ public class FuzzySelectionStateTests
         FuzzySelectionState<string> model = new(item => item);
         model.SetItems(["aaa", "foobar", "bbb"]);
 
-        model.MoveCursor(1);
+        model.MoveCursor(-1);
         model.Current!.Item.ShouldBe("foobar");
 
         model.SetQuery("foo");
@@ -206,11 +215,13 @@ public class FuzzySelectionStateTests
         model.SetItems(["a", "b", "c", "d", "e"]);
 
         model.GetVisibleRows().Count.ShouldBe(2);
-        model.FirstVisibleIndex.ShouldBe(0);
 
-        model.MoveCursor(4);
-        model.GetVisibleRows().Count.ShouldBe(2);
+        // The page follows the cursor, which starts on the last item.
         model.FirstVisibleIndex.ShouldBe(3);
+
+        model.MoveCursor(-4);
+        model.GetVisibleRows().Count.ShouldBe(2);
+        model.FirstVisibleIndex.ShouldBe(0);
     }
 
     [Fact]

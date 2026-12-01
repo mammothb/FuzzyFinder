@@ -28,7 +28,7 @@ public sealed class FuzzyRanker<T>
     }
 
     /// <summary>
-    /// Ranks the candidates against a query, best first.
+    /// Ranks the candidates against a query, the best match last.
     /// </summary>
     /// <param name="items">The candidates to rank.</param>
     /// <param name="query">The query.</param>
@@ -37,6 +37,10 @@ public sealed class FuzzyRanker<T>
     /// Only candidates that match are returned. Candidates with equal scores are
     /// ordered by the tie-break criteria, with the position in <paramref name="items"/>
     /// as the final tie-break, so the order is total and stable.
+    /// <para>
+    /// The list is reversed: the better match ends up nearer the end, so the last
+    /// entry is the best one.
+    /// </para>
     /// <para>
     /// A ranker runs one ranking at a time: starting a new ranking cancels the one in
     /// flight, so a stale result can never be published by mistake.
@@ -234,6 +238,9 @@ public sealed class FuzzyRanker<T>
         {
             ordered[i] = keyed[i].Item;
         }
+
+        // The list is reversed, so the best match is the last one.
+        Array.Reverse(ordered);
 
         return ordered;
     }

@@ -16,7 +16,7 @@ public class FuzzyRankerTests
             TestContext.Current.CancellationToken
         );
 
-        ranked.Select(item => item.Item).ShouldBe(["foo", "foobar"]);
+        ranked.Select(item => item.Item).ShouldBe(["foobar", "foo"]);
     }
 
     [Fact]
@@ -32,8 +32,8 @@ public class FuzzyRankerTests
             TestContext.Current.CancellationToken
         );
 
-        ranked[0].Item.ShouldBe("foo");
-        ranked[0].Score.ShouldBeGreaterThan(ranked[1].Score);
+        ranked[^1].Item.ShouldBe("foo");
+        ranked[^1].Score.ShouldBeGreaterThan(ranked[0].Score);
     }
 
     [Fact]
@@ -48,12 +48,12 @@ public class FuzzyRankerTests
             TestContext.Current.CancellationToken
         );
 
-        ranked[0].Item.ShouldBe("ab");
-        ranked[0].Start.ShouldBe(0);
+        ranked[^1].Item.ShouldBe("ab");
+        ranked[^1].Start.ShouldBe(0);
     }
 
     [Fact]
-    public void Rank_KeepsInputOrder_WhenEverythingIsEqual()
+    public void Rank_ReversesTheInputOrder_WhenEverythingIsEqual()
     {
         FuzzyRanker<string> ranker = new(item => item);
 
@@ -63,7 +63,7 @@ public class FuzzyRankerTests
             TestContext.Current.CancellationToken
         );
 
-        ranked.Select(item => item.Index).ShouldBe([0, 1, 2]);
+        ranked.Select(item => item.Index).ShouldBe([2, 1, 0]);
     }
 
     [Fact]
@@ -180,6 +180,6 @@ public class FuzzyRankerTests
             TestContext.Current.CancellationToken
         );
 
-        ranked[0].Item.ShouldBe("foo");
+        ranked[^1].Item.ShouldBe("foo");
     }
 }
