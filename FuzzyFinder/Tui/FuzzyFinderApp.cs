@@ -254,6 +254,30 @@ public sealed class FuzzyFinderApp<T>
                 model.Reverse();
                 UpdateRows(results, status, model);
                 break;
+            case FuzzyAction.MoveUp:
+                model.MoveCursor(-1);
+                UpdateRows(results, status, model);
+                break;
+            case FuzzyAction.MoveDown:
+                model.MoveCursor(1);
+                UpdateRows(results, status, model);
+                break;
+            case FuzzyAction.PageUp:
+                model.MoveCursor(-model.PageSize);
+                UpdateRows(results, status, model);
+                break;
+            case FuzzyAction.PageDown:
+                model.MoveCursor(model.PageSize);
+                UpdateRows(results, status, model);
+                break;
+            case FuzzyAction.First:
+                model.Cursor = 0;
+                UpdateRows(results, status, model);
+                break;
+            case FuzzyAction.Last:
+                model.Cursor = model.MatchCount - 1;
+                UpdateRows(results, status, model);
+                break;
         }
 
         return true;

@@ -18,7 +18,6 @@ public sealed class FuzzySelectionState<T>
     private IReadOnlyList<T> _items = [];
     private IReadOnlyList<RankedItem<T>> _ranked = [];
     private int _cursor;
-    private int _pageSize;
 
     /// <summary>
     /// Creates a model.
@@ -31,20 +30,20 @@ public sealed class FuzzySelectionState<T>
 
         _selector = selector;
         _options = options ?? new FuzzyStateOptions();
-        _pageSize = _options.PageSize;
+        PageSize = _options.PageSize;
         _ranker = new FuzzyRanker<T>(_selector, _options.Matching);
     }
 
     /// <summary>
     /// How many rows the model exposes at a time.
     /// </summary>
-    public int PageSize => _pageSize;
+    public int PageSize { get; private set; }
 
     /// <summary>
     /// Sets how many rows the model exposes at a time.
     /// </summary>
     /// <param name="pageSize">The number of rows; at least one.</param>
-    public void SetPageSize(int pageSize) => _pageSize = Math.Max(1, pageSize);
+    public void SetPageSize(int pageSize) => PageSize = Math.Max(1, pageSize);
 
     /// <summary>The current query.</summary>
     public string Query { get; private set; } = string.Empty;
@@ -70,6 +69,10 @@ public sealed class FuzzySelectionState<T>
     /// <summary>
     /// The index of the cursor within the ranked matches.
     /// </summary>
+    /// <remarks>
+    /// The cursor follows the item it was on while that item keeps matching.
+    /// When it stops matching, the cursor falls back to the last match.
+    /// </remarks>
     public int Cursor
     {
         get => _cursor;
@@ -91,12 +94,14 @@ public sealed class FuzzySelectionState<T>
     /// Replaces the candidates and re-ranks them.
     /// </summary>
     /// <param name="items">The candidates.</param>
+    /// <remarks>The cursor starts on the last candidate.</remarks>
     public void SetItems(IReadOnlyList<T> items)
     {
         ArgumentNullException.ThrowIfNull(items);
 
         _items = items;
         _selected.Clear();
+        _ranked = [];
         _cursor = 0;
         ReRank();
     }
@@ -237,6 +242,10 @@ public sealed class FuzzySelectionState<T>
             }
         }
 
+        // The matches are ranked with the best one last, so the selections are
+        // handed back best first.
+        selections.Reverse();
+
         return new FuzzySelectionResult<T> { Selections = selections };
     }
 
@@ -250,8 +259,7 @@ public sealed class FuzzySelectionState<T>
 
         if (_cursor < 0)
         {
-            _cursor = Math.Min(_cursor, Math.Max(0, _ranked.Count - 1));
-            _cursor = Math.Max(0, _cursor);
+            _cursor = Math.Max(0, _ranked.Count - 1);
         }
     }
 
@@ -277,7 +285,7 @@ public sealed class FuzzySelectionState<T>
             return (0, 0);
         }
 
-        int page = Math.Max(1, _pageSize);
+        int page = Math.Max(1, PageSize);
         int start = Math.Clamp(_cursor - (page / 2), 0, Math.Max(0, count - page));
 
         return (start, Math.Min(count, start + page));

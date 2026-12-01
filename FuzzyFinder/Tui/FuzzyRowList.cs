@@ -35,17 +35,19 @@ internal sealed class FuzzyRowList : View
     /// <inheritdoc />
     protected override bool OnDrawingContent(DrawContext? context)
     {
-        for (int row = 0; row < _rows.Count && row < Viewport.Height; row++)
+        int count = Math.Min(_rows.Count, Viewport.Height);
+        int offset = Math.Max(0, Viewport.Height - count);
+        for (int i = 0; i < count; i++)
         {
-            DrawRow(row, _rows[row]);
+            DrawRow(offset + i, _rows[i], isCursor: i == _cursor);
         }
 
         return true;
     }
 
-    private void DrawRow(int row, FuzzyRow item)
+    private void DrawRow(int row, FuzzyRow item, bool isCursor)
     {
-        bool selected = row == _cursor;
+        bool selected = isCursor;
         TGAttribute rowAttribute = GetAttributeForRole(
             selected ? VisualRole.Active : VisualRole.Normal
         );
