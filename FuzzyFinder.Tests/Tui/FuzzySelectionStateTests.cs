@@ -225,6 +225,32 @@ public class FuzzySelectionStateTests
     }
 
     [Fact]
+    public void SetItems_PutsTheCursorOnTheLastRow()
+    {
+        FuzzySelectionState<string> model = new(item => item);
+        model.SetItems(["foo", "bar", "baz"]);
+
+        model.MatchCount.ShouldBe(3);
+        model.Cursor.ShouldBe(model.MatchCount - 1);
+
+        // The cursor sits on the last row of the list, the one nearest the input.
+        model.Current!.Item.ShouldBe(model.GetVisibleRows()[^1].Text);
+    }
+
+    [Fact]
+    public void GetVisibleRows_ListsTheBestMatchLast()
+    {
+        FuzzySelectionState<string> model = new(item => item);
+        model.SetItems(["afoo", "foo"]);
+        model.SetQuery("foo");
+
+        IReadOnlyList<FuzzyRow> rows = model.GetVisibleRows();
+
+        rows[0].Text.ShouldBe("afoo");
+        rows[^1].Text.ShouldBe("foo");
+    }
+
+    [Fact]
     public void GetVisibleRows_MergesConsecutiveMatchesIntoRanges()
     {
         FuzzySelectionState<string> model = new(item => item);
