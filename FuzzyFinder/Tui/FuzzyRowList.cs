@@ -39,8 +39,7 @@ internal sealed class FuzzyRowList : View
         int offset = Math.Max(0, Viewport.Height - count);
         for (int i = 0; i < count; i++)
         {
-            int screenRow = offset + count - 1 - i;
-            DrawRow(screenRow, _rows[i], isCursor: i == _cursor);
+            DrawRow(offset + i, _rows[i], isCursor: i == _cursor);
         }
 
         return true;

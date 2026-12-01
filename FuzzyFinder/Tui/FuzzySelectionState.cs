@@ -101,7 +101,8 @@ public sealed class FuzzySelectionState<T>
 
         _items = items;
         _selected.Clear();
-        _cursor = Math.Max(0, items.Count - 1);
+        _ranked = [];
+        _cursor = 0;
         ReRank();
     }
 
@@ -258,8 +259,6 @@ public sealed class FuzzySelectionState<T>
 
         if (_cursor < 0)
         {
-            // The tracked item stopped matching: the cursor falls back to the
-            // last match, which is the best one.
             _cursor = Math.Max(0, _ranked.Count - 1);
         }
     }
